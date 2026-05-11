@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kfz-Abmeldung Online | Fahrzeug online abmelden</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface-dim": "#f0d4d0","surface-variant": "#f9dcd9","on-secondary-container": "#5a666d",
+          "surface-container-highest": "#f9dcd9","on-tertiary-container": "#d1eaff",
+          "primary-fixed-dim": "#ffb4ac","on-surface-variant": "#5b403d",
+          "on-primary-container": "#ffe0dd","surface-container-lowest": "#ffffff",
+          "background": "#fff8f7","error-container": "#ffdad6","tertiary-container": "#006e9d",
+          "on-tertiary-fixed-variant": "#004c6e","tertiary": "#00557a","primary-fixed": "#ffdad6",
+          "on-primary": "#ffffff","surface": "#fff8f7","surface-container": "#ffe9e6",
+          "inverse-on-surface": "#ffedea","secondary": "#546067","surface-bright": "#fff8f7",
+          "tertiary-fixed": "#c8e6ff","on-tertiary": "#ffffff","on-secondary": "#ffffff",
+          "error": "#ba1a1a","secondary-container": "#d7e4ec","outline-variant": "#e4beba",
+          "on-surface": "#271816","inverse-primary": "#ffb4ac","on-secondary-fixed": "#111d23",
+          "on-background": "#271816","outline": "#8f706c","inverse-surface": "#3e2c2a",
+          "tertiary-fixed-dim": "#88ceff","on-tertiary-fixed": "#001e2f",
+          "surface-container-high": "#ffe2de","on-secondary-fixed-variant": "#3c494f",
+          "surface-container-low": "#fff0ef","on-error-container": "#93000a",
+          "on-primary-fixed-variant": "#93000e","primary-container": "#c62828",
+          "secondary-fixed-dim": "#bbc8d0","surface-tint": "#b91d20","on-error": "#ffffff",
+          "on-primary-fixed": "#410003","secondary-fixed": "#d7e4ec","primary": "#a20513"
+        },
+        "borderRadius": {"DEFAULT": "0.125rem","lg": "0.25rem","xl": "0.5rem","full": "0.75rem"},
+        "spacing": {
+          "gutter": "24px","margin-desktop": "48px","container-max": "1200px",
+          "margin-mobile": "16px","unit": "8px","section-gap": "80px"
+        },
+        "fontFamily": {
+          "body-lg": ["Public Sans"],"headline-xl": ["Public Sans"],"headline-md": ["Public Sans"],
+          "headline-lg": ["Public Sans"],"label-sm": ["Public Sans"],"label-bold": ["Public Sans"],"body-md": ["Public Sans"]
+        },
+        "fontSize": {
+          "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+          "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+          "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+          "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+          "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+          "label-bold": ["14px", {"lineHeight": "20px", "fontWeight": "700"}],
+          "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .step-active { color: #a20513; font-weight: 700; border-bottom: 2px solid #a20513; }
+  .step-inactive { color: #546067; font-weight: 400; border-bottom: 2px solid #e4beba; }
+  .step-completed { color: #2e7d32; font-weight: 600; border-bottom: 2px solid #2e7d32; }
+
+  /* Language dropdown */
+  .lang-dropdown { display: none; }
+  .lang-btn:focus + .lang-dropdown,
+  .lang-dropdown:hover,
+  .lang-wrapper:focus-within .lang-dropdown { display: block; }
+
+  /* Form step panels */
+  .form-step { display: none; }
+  .form-step.active { display: block; }
+
+  /* Success animation */
+  @keyframes checkmark { 0%{stroke-dashoffset:100} 100%{stroke-dashoffset:0} }
+  .checkmark-circle { animation: checkmark 0.6s ease-in-out forwards; }
+
+  /* Smooth transitions */
+  .step-panel { animation: fadeSlide 0.3s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-white">
+
+<!-- i18n translations -->
+<script>
+const translations = {
+  de: {
+    nav_ablauf: "Ablauf", nav_preise: "Preise", nav_faq: "FAQ", nav_kontakt: "Kontakt",
+    nav_cta: "Jetzt Abmelden",
+    hero_badge: "OFFIZIELLER SERVICE",
+    hero_h1: "Fahrzeug online abmelden",
+    hero_p: "Schnell, einfach und deutschlandweit verfügbar. Erledigen Sie Ihre Kfz-Abmeldung in nur wenigen Minuten von zu Hause aus.",
+    hero_cta: "Jetzt Abmeldung starten",
+    hero_secure: "DSGVO Konform & SSL Sicher",
+    hero_stat1: "24/7", hero_stat1_label: "Verfügbar",
+    hero_stat2: "100%", hero_stat2_label: "Online",
+    hero_stat3: "5 Min", hero_stat3_label: "Dauer",
+    hero_social_proof: "Über 50.000 Erfolgreiche Abmeldungen in Deutschland.",
+    benefits_h2: "Ihre Vorteile",
+    benefits_p: "Sparen Sie sich den Weg zur Zulassungsstelle und die lange Wartezeit auf Termine.",
+    b1_h: "Kein Termin nötig", b1_p: "Sie müssen keinen Urlaub nehmen oder Termine vereinbaren. Melden Sie Ihr Fahrzeug ab, wann es Ihnen passt.",
+    b2_h: "Deutschlandweit", b2_p: "Unser Service ist für alle Zulassungsbezirke in ganz Deutschland verfügbar – ohne Ausnahme.",
+    b3_h: "Schneller Prozess", b3_p: "In weniger als 5 Minuten sind alle Daten erfasst. Wir kümmern uns sofort um die professionelle Abwicklung.",
+    b4_h: "100% Online", b4_p: "Vollständig digitaler Prozess. Erhalten Sie Ihre Bestätigung bequem per E-Mail nach der Bearbeitung.",
+    b5_h: "Sichere Daten", b5_p: "Ihre Daten werden nach modernsten Sicherheitsstandards verschlüsselt an die Behörden übertragen.",
+    b6_h: "Expertensupport", b6_p: "Haben Sie Fragen? Unser deutsches Support-Team steht Ihnen werktags zur Verfügung.",
+    price_h2: "Transparente Preise", price_p: "Alles inklusive – keine versteckten Gebühren.",
+    price_inc_mwst: "inkl. MwSt.",
+    price_li1: "Gebühren der Zulassungsstelle", price_li2: "Express-Bearbeitungs-Service", price_li3: "Bestätigung per E-Mail",
+    price_cta: "Jetzt abmelden",
+    form_h2: "Abmelde-Assistent", form_p: "Schritt-für-Schritt zur erfolgreichen Abmeldung.",
+    s1_tab: "Kennzeichen", s2_tab: "VIN", s3_tab: "ZB Code", s4_tab: "Schild 1", s5_tab: "Schild 2", s6_tab: "Kontakt", s7_tab: "Fertig",
+    s1_h: "Schritt 1: Kennzeichen eingeben", s1_p: "Bitte geben Sie das Kennzeichen des abzumeldenden Fahrzeugs ein.",
+    s1_label: "Amtliches Kennzeichen", s1_placeholder: "B - AB 123", s1_hint: "Beispiel: M - XY 1234 oder B - AB 12",
+    s2_h: "Schritt 2: Fahrzeugidentifizierungsnummer", s2_p: "Die 17-stellige VIN/Fahrgestellnummer befindet sich im Fahrzeugschein (Feld E).",
+    s2_label: "VIN / Fahrgestellnummer", s2_placeholder: "WBA3A5C55FK123456", s2_hint: "17 Zeichen, z.B. WBA3A5C55FK123456",
+    s3_h: "Schritt 3: ZB Teil I Sicherheitscode", s3_p: "Kratzen Sie das Sicherheitsfeld auf der Rückseite des Fahrzeugscheins (ZB I) frei.",
+    s3_label: "Sicherheitscode ZB Teil I", s3_placeholder: "z.B. ABC123", s3_hint: "Code befindet sich auf der Rückseite des Fahrzeugscheins.",
+    s4_h: "Schritt 4: Kennzeichencode Schild 1", s4_p: "Kratzen Sie das Sicherheitssiegel auf dem vorderen Kennzeichen frei.",
+    s4_label: "Sicherheitscode vorderes Kennzeichen", s4_placeholder: "z.B. XY9876", s4_hint: "Befindet sich hinter dem Sicherheitssiegel auf dem Kennzeichen.",
+    s5_h: "Schritt 5: Kennzeichencode Schild 2", s5_p: "Kratzen Sie das Sicherheitssiegel auf dem hinteren Kennzeichen frei.",
+    s5_label: "Sicherheitscode hinteres Kennzeichen", s5_placeholder: "z.B. MN5432", s5_hint: "Befindet sich hinter dem Sicherheitssiegel auf dem Kennzeichen.",
+    s6_h: "Schritt 6: Ihre Kontaktdaten", s6_p: "Für die Zusendung der Bestätigung benötigen wir Ihre Kontaktdaten.",
+    s6_vorname: "Vorname", s6_nachname: "Nachname", s6_email: "E-Mail Adresse", s6_tel: "Telefonnummer (optional)",
+    s6_email_placeholder: "ihre@email.de", s6_tel_placeholder: "+49 123 4567890",
+    s6_agb: "Ich akzeptiere die AGB und Datenschutzerklärung.",
+    s7_h: "Abmeldung erfolgreich eingereicht!", s7_p: "Vielen Dank! Ihre Anfrage wurde erfolgreich übermittelt. Sie erhalten in Kürze eine Bestätigungs-E-Mail.",
+    s7_ref: "Referenznummer:", s7_info: "Unsere Experten bearbeiten Ihren Auftrag werktags innerhalb weniger Stunden. Wir melden uns, sobald die offizielle Abmeldebescheinigung vorliegt.",
+    btn_back: "Zurück", btn_next: "Weiter", btn_submit: "Kostenpflichtig abmelden (29,95 €)", btn_new: "Neue Abmeldung",
+    req_h2: "Was Sie benötigen",
+    req_p: "Für die Online-Abmeldung müssen seit 2015 zugelassene Kennzeichen und Dokumente Sicherheitscodes besitzen.",
+    req1_h: "Kennzeichen-Codes", req1_p: "Die Sicherheitscodes auf den Siegelplaketten (zum Freilegen).",
+    req2_h: "Zulassungsbescheinigung Teil I", req2_p: "Der Sicherheitscode auf der Rückseite des Fahrzeugscheins.",
+    req3_h: "Fahrzeugidentifizierungsnummer", req3_p: "Die 17-stellige VIN/Fahrgestellnummer Ihres Fahrzeugs.",
+    faq_h2: "Häufig gestellte Fragen", faq_p: "Alles, was Sie über die Online-Abmeldung wissen müssen.",
+    faq1_q: "Wie funktioniert die Online-Abmeldung?",
+    faq1_a: "Sie geben Ihre Fahrzeugdaten und die Sicherheitscodes der Kennzeichen und des Fahrzeugscheins in unser Formular ein. Nach der Zahlung prüfen wir Ihre Daten und leiten den Vorgang direkt an das zuständige Kraftfahrt-Bundesamt weiter. Sie erhalten Ihre offizielle Bestätigung per E-Mail.",
+    faq2_q: "Wie lange dauert die Bearbeitung?",
+    faq2_a: "Unser Express-Service sorgt für eine Bearbeitung innerhalb von wenigen Stunden an Werktagen. In der Regel liegt die offizielle Bestätigung noch am selben Tag vor.",
+    faq3_q: "Muss ich zur Zulassungsstelle fahren?",
+    faq3_a: "Nein, das ist der große Vorteil. Der gesamte Prozess findet online statt. Sie sparen sich den Termin, die Anfahrt und das Warten vor Ort.",
+    faq4_q: "Welche Fahrzeuge können abgemeldet werden?",
+    faq4_a: "Alle Fahrzeuge (PKW, Motorrad, Anhänger, LKW), die seit dem 01.01.2015 zugelassen wurden und somit über Kennzeichen-Siegel und Dokumente mit verdeckten Sicherheitscodes verfügen.",
+    contact_h2: "Wir sind für Sie da",
+    contact_p: "Haben Sie ein spezielles Anliegen oder benötigen Sie Hilfe bei der Eingabe? Kontaktieren Sie unser Support-Team.",
+    contact_email_label: "E-Mail Support", contact_wa_label: "WhatsApp Chat",
+    cf_vorname: "Vorname", cf_nachname: "Nachname", cf_email: "E-Mail Adresse", cf_msg: "Nachricht", cf_send: "Nachricht senden",
+    footer_desc: "Ihr zuverlässiger Partner für die digitale Fahrzeugabmeldung in ganz Deutschland. Schnell, sicher und behördlich anerkannt.",
+    footer_copy: "© 2024 Kfz-Abmeldung Online Service. Ein privater Dienstleister.",
+    footer_nav: "Navigation", footer_legal: "Rechtliches",
+    impressum: "Impressum", datenschutz: "Datenschutz (DSGVO)", agb: "AGB", widerruf: "Widerrufsbelehrung", zahlung: "Zahlungsarten",
+    err_required: "Dieses Feld ist erforderlich.", err_vin: "Bitte geben Sie eine gültige 17-stellige VIN ein.", err_email: "Bitte geben Sie eine gültige E-Mail-Adresse ein.", err_agb: "Bitte akzeptieren Sie die AGB."
+  },
+  en: {
+    nav_ablauf: "Process", nav_preise: "Pricing", nav_faq: "FAQ", nav_kontakt: "Contact",
+    nav_cta: "Deregister Now",
+    hero_badge: "OFFICIAL SERVICE",
+    hero_h1: "Deregister your vehicle online",
+    hero_p: "Fast, easy, and available throughout Germany. Complete your vehicle deregistration in just a few minutes from home.",
+    hero_cta: "Start deregistration now",
+    hero_secure: "GDPR Compliant & SSL Secure",
+    hero_stat1: "24/7", hero_stat1_label: "Available",
+    hero_stat2: "100%", hero_stat2_label: "Online",
+    hero_stat3: "5 Min", hero_stat3_label: "Duration",
+    hero_social_proof: "Over 50,000 successful deregistrations in Germany.",
+    benefits_h2: "Your Benefits",
+    benefits_p: "Save yourself the trip to the registration office and the long wait for appointments.",
+    b1_h: "No appointment needed", b1_p: "No need to take time off or make appointments. Deregister your vehicle whenever it suits you.",
+    b2_h: "Nationwide", b2_p: "Our service is available for all registration districts throughout Germany – without exception.",
+    b3_h: "Fast process", b3_p: "All data is captured in less than 5 minutes. We take care of professional processing immediately.",
+    b4_h: "100% Online", b4_p: "Fully digital process. Receive your confirmation conveniently by email after processing.",
+    b5_h: "Secure data", b5_p: "Your data is encrypted and transmitted to the authorities using the latest security standards.",
+    b6_h: "Expert support", b6_p: "Do you have questions? Our German support team is available on weekdays.",
+    price_h2: "Transparent Pricing", price_p: "All inclusive – no hidden fees.",
+    price_inc_mwst: "incl. VAT",
+    price_li1: "Registration office fees", price_li2: "Express processing service", price_li3: "Confirmation by email",
+    price_cta: "Deregister now",
+    form_h2: "Deregistration Assistant", form_p: "Step-by-step to a successful deregistration.",
+    s1_tab: "Plate", s2_tab: "VIN", s3_tab: "ZB Code", s4_tab: "Plate 1", s5_tab: "Plate 2", s6_tab: "Contact", s7_tab: "Done",
+    s1_h: "Step 1: Enter license plate", s1_p: "Please enter the license plate number of the vehicle to be deregistered.",
+    s1_label: "Official license plate", s1_placeholder: "B - AB 123", s1_hint: "Example: M - XY 1234 or B - AB 12",
+    s2_h: "Step 2: Vehicle Identification Number", s2_p: "The 17-digit VIN/chassis number can be found in the vehicle registration document (field E).",
+    s2_label: "VIN / Chassis number", s2_placeholder: "WBA3A5C55FK123456", s2_hint: "17 characters, e.g. WBA3A5C55FK123456",
+    s3_h: "Step 3: ZB Part I Security Code", s3_p: "Scratch off the security field on the back of the vehicle registration document (ZB I).",
+    s3_label: "Security code ZB Part I", s3_placeholder: "e.g. ABC123", s3_hint: "Code is on the back of the vehicle registration document.",
+    s4_h: "Step 4: Plate Code Plate 1", s4_p: "Scratch off the security seal on the front license plate.",
+    s4_label: "Security code front plate", s4_placeholder: "e.g. XY9876", s4_hint: "Located behind the security seal on the plate.",
+    s5_h: "Step 5: Plate Code Plate 2", s5_p: "Scratch off the security seal on the rear license plate.",
+    s5_label: "Security code rear plate", s5_placeholder: "e.g. MN5432", s5_hint: "Located behind the security seal on the plate.",
+    s6_h: "Step 6: Your contact details", s6_p: "We need your contact details to send you the confirmation.",
+    s6_vorname: "First name", s6_nachname: "Last name", s6_email: "Email address", s6_tel: "Phone number (optional)",
+    s6_email_placeholder: "your@email.com", s6_tel_placeholder: "+49 123 4567890",
+    s6_agb: "I accept the terms and conditions and privacy policy.",
+    s7_h: "Deregistration successfully submitted!", s7_p: "Thank you! Your request has been successfully transmitted. You will shortly receive a confirmation email.",
+    s7_ref: "Reference number:", s7_info: "Our experts will process your order within a few hours on weekdays. We will contact you once the official deregistration certificate is available.",
+    btn_back: "Back", btn_next: "Next", btn_submit: "Submit deregistration (€29.95)", btn_new: "New deregistration",
+    req_h2: "What you need",
+    req_p: "For online deregistration, license plates and documents registered since 2015 must have security codes.",
+    req1_h: "Plate codes", req1_p: "The security codes on the seal stickers (to be scratched off).",
+    req2_h: "Vehicle registration Part I", req2_p: "The security code on the back of the vehicle registration document.",
+    req3_h: "Vehicle identification number", req3_p: "The 17-digit VIN/chassis number of your vehicle.",
+    faq_h2: "Frequently Asked Questions", faq_p: "Everything you need to know about online deregistration.",
+    faq1_q: "How does online deregistration work?",
+    faq1_a: "You enter your vehicle data and the security codes of the license plates and registration document into our form. After payment, we check your data and forward the process directly to the responsible Federal Motor Transport Authority. You receive your official confirmation by email.",
+    faq2_q: "How long does processing take?",
+    faq2_a: "Our express service ensures processing within a few hours on weekdays. As a rule, the official confirmation is available on the same day.",
+    faq3_q: "Do I need to go to the registration office?",
+    faq3_a: "No, that's the great advantage. The entire process takes place online. You save yourself the appointment, the journey, and the waiting on site.",
+    faq4_q: "Which vehicles can be deregistered?",
+    faq4_a: "All vehicles (cars, motorcycles, trailers, trucks) registered since 01.01.2015 that therefore have plate seals and documents with hidden security codes.",
+    contact_h2: "We are here for you",
+    contact_p: "Do you have a special concern or need help with the input? Contact our support team.",
+    contact_email_label: "Email Support", contact_wa_label: "WhatsApp Chat",
+    cf_vorname: "First name", cf_nachname: "Last name", cf_email: "Email address", cf_msg: "Message", cf_send: "Send message",
+    footer_desc: "Your reliable partner for digital vehicle deregistration throughout Germany. Fast, secure, and officially recognized.",
+    footer_copy: "© 2024 Kfz-Abmeldung Online Service. A private service provider.",
+    footer_nav: "Navigation", footer_legal: "Legal",
+    impressum: "Legal Notice", datenschutz: "Privacy Policy (GDPR)", agb: "Terms & Conditions", widerruf: "Cancellation Policy", zahlung: "Payment Methods",
+    err_required: "This field is required.", err_vin: "Please enter a valid 17-character VIN.", err_email: "Please enter a valid email address.", err_agb: "Please accept the terms and conditions."
+  },
+  tr: {
+    nav_ablauf: "Süreç", nav_preise: "Fiyatlar", nav_faq: "SSS", nav_kontakt: "İletişim",
+    nav_cta: "Şimdi İptal Et",
+    hero_badge: "RESMİ HİZMET",
+    hero_h1: "Aracınızı online tescilden silin",
+    hero_p: "Hızlı, kolay ve tüm Almanya genelinde kullanılabilir. Araç tescil silme işleminizi evden sadece birkaç dakikada tamamlayın.",
+    hero_cta: "Şimdi başlayın",
+    hero_secure: "GDPR Uyumlu & SSL Güvenli",
+    hero_stat1: "24/7", hero_stat1_label: "Erişilebilir",
+    hero_stat2: "100%", hero_stat2_label: "Online",
+    hero_stat3: "5 Dak", hero_stat3_label: "Süre",
+    hero_social_proof: "Almanya'da 50.000'den fazla başarılı işlem.",
+    benefits_h2: "Avantajlarınız",
+    benefits_p: "Tescil ofisine gitme ve uzun randevu bekleme zahmetinden kurtulun.",
+    b1_h: "Randevu gerekmez", b1_p: "İzin almak veya randevu ayarlamak zorunda değilsiniz. Aracınızı size uygun zamanda kayıt dışı edin.",
+    b2_h: "Almanya geneli", b2_p: "Hizmetimiz Almanya'daki tüm tescil bölgeleri için geçerlidir – istisnasız.",
+    b3_h: "Hızlı süreç", b3_p: "Tüm veriler 5 dakikadan kısa sürede alınır. Profesyonel işlemi hemen gerçekleştiririz.",
+    b4_h: "100% Online", b4_p: "Tamamen dijital süreç. İşlem sonrasında onayınızı e-posta ile alın.",
+    b5_h: "Güvenli veriler", b5_p: "Verileriniz en modern güvenlik standartlarıyla şifrelenerek yetkililere iletilir.",
+    b6_h: "Uzman destek", b6_p: "Sorularınız mı var? Alman destek ekibimiz hafta içi hizmetinizdedir.",
+    price_h2: "Şeffaf Fiyatlar", price_p: "Her şey dahil – gizli ücret yok.",
+    price_inc_mwst: "KDV dahil",
+    price_li1: "Tescil ofisi ücretleri", price_li2: "Ekspres işlem hizmeti", price_li3: "E-posta ile onay",
+    price_cta: "Şimdi sil",
+    form_h2: "İptal Asistanı", form_p: "Başarılı tescil silme işlemi için adım adım.",
+    s1_tab: "Plaka", s2_tab: "VIN", s3_tab: "ZB Kodu", s4_tab: "Plaka 1", s5_tab: "Plaka 2", s6_tab: "İletişim", s7_tab: "Tamam",
+    s1_h: "Adım 1: Plaka numarasını girin", s1_p: "Lütfen tescili silinecek aracın plaka numarasını girin.",
+    s1_label: "Resmi plaka numarası", s1_placeholder: "B - AB 123", s1_hint: "Örnek: M - XY 1234 veya B - AB 12",
+    s2_h: "Adım 2: Araç Kimlik Numarası", s2_p: "17 haneli VIN/şasi numarası araç tescil belgesinde (E alanı) yer almaktadır.",
+    s2_label: "VIN / Şasi numarası", s2_placeholder: "WBA3A5C55FK123456", s2_hint: "17 karakter, ör. WBA3A5C55FK123456",
+    s3_h: "Adım 3: ZB Bölüm I Güvenlik Kodu", s3_p: "Araç tescil belgesinin (ZB I) arkasındaki güvenlik alanını kazıyın.",
+    s3_label: "Güvenlik kodu ZB Bölüm I", s3_placeholder: "ör. ABC123", s3_hint: "Kod, araç tescil belgesinin arka yüzündedir.",
+    s4_h: "Adım 4: Ön Plaka Kodu", s4_p: "Ön plakadaki güvenlik mührünü kazıyın.",
+    s4_label: "Ön plaka güvenlik kodu", s4_placeholder: "ör. XY9876", s4_hint: "Plakadaki güvenlik mührünün arkasında bulunur.",
+    s5_h: "Adım 5: Arka Plaka Kodu", s5_p: "Arka plakadaki güvenlik mührünü kazıyın.",
+    s5_label: "Arka plaka güvenlik kodu", s5_placeholder: "ör. MN5432", s5_hint: "Plakadaki güvenlik mührünün arkasında bulunur.",
+    s6_h: "Adım 6: İletişim bilgileriniz", s6_p: "Onayı göndermemiz için iletişim bilgilerinize ihtiyacımız var.",
+    s6_vorname: "Ad", s6_nachname: "Soyad", s6_email: "E-posta adresi", s6_tel: "Telefon numarası (isteğe bağlı)",
+    s6_email_placeholder: "sizin@email.com", s6_tel_placeholder: "+49 123 4567890",
+    s6_agb: "Hüküm ve koşulları ve gizlilik politikasını kabul ediyorum.",
+    s7_h: "İşlem başarıyla gönderildi!", s7_p: "Teşekkürler! Talebiniz başarıyla iletildi. Kısa süre içinde onay e-postası alacaksınız.",
+    s7_ref: "Referans numarası:", s7_info: "Uzmanlarımız siparişinizi hafta içi birkaç saat içinde işleyecektir. Resmi tescil silme belgesi hazır olduğunda sizi bilgilendireceğiz.",
+    btn_back: "Geri", btn_next: "İleri", btn_submit: "Ücretli sil (29,95 €)", btn_new: "Yeni işlem",
+    req_h2: "Neye ihtiyacınız var",
+    req_p: "Online tescil silme için 2015'ten itibaren tescil edilen plaka ve belgeler güvenlik kodlarına sahip olmalıdır.",
+    req1_h: "Plaka kodları", req1_p: "Mühür çıkartmalarındaki güvenlik kodları (kazınması gerekir).",
+    req2_h: "Araç tescil Bölüm I", req2_p: "Araç tescil belgesinin arka yüzündeki güvenlik kodu.",
+    req3_h: "Araç kimlik numarası", req3_p: "Aracınızın 17 haneli VIN/şasi numarası.",
+    faq_h2: "Sık Sorulan Sorular", faq_p: "Online tescil silme hakkında bilmeniz gereken her şey.",
+    faq1_q: "Online tescil silme nasıl çalışır?",
+    faq1_a: "Araç verilerinizi ve plaka ile tescil belgesinin güvenlik kodlarını formümüze girersiniz. Ödeme sonrasında verilerinizi kontrol edip işlemi doğrudan ilgili Federal Motorlu Taşıt Ulaştırma Kurumu'na iletiyoruz. Resmi onayınızı e-posta ile alırsınız.",
+    faq2_q: "İşlem ne kadar sürer?",
+    faq2_a: "Ekspres hizmetimiz hafta içi birkaç saat içinde işlem yapılmasını sağlar. Genellikle resmi onay aynı gün gelir.",
+    faq3_q: "Tescil ofisine gitmem gerekiyor mu?",
+    faq3_a: "Hayır, bu büyük avantajdır. Tüm süreç online gerçekleşir. Randevu, yolculuk ve bekleme zahmetinden kurtulursunuz.",
+    faq4_q: "Hangi araçlar tescilden silinebilir?",
+    faq4_a: "01.01.2015'ten itibaren tescil edilen ve dolayısıyla plaka mühürleri ve gizli güvenlik kodlarına sahip belgesi olan tüm araçlar (binek, motosiklet, römork, kamyon).",
+    contact_h2: "Buradayız",
+    contact_p: "Özel bir sorununuz mu var ya da giriş konusunda yardıma mı ihtiyacınız var? Destek ekibimizle iletişime geçin.",
+    contact_email_label: "E-posta Desteği", contact_wa_label: "WhatsApp Sohbet",
+    cf_vorname: "Ad", cf_nachname: "Soyad", cf_email: "E-posta adresi", cf_msg: "Mesaj", cf_send: "Mesaj gönder",
+    footer_desc: "Almanya genelinde dijital araç tescil silme işlemleri için güvenilir ortağınız. Hızlı, güvenli ve resmi olarak tanınmış.",
+    footer_copy: "© 2024 Kfz-Abmeldung Online Service. Özel bir hizmet sağlayıcı.",
+    footer_nav: "Gezinti", footer_legal: "Hukuki",
+    impressum: "Künye", datenschutz: "Gizlilik Politikası (GDPR)", agb: "Şartlar ve Koşullar", widerruf: "İptal Politikası", zahlung: "Ödeme Yöntemleri",
+    err_required: "Bu alan zorunludur.", err_vin: "Lütfen geçerli bir 17 karakterli VIN girin.", err_email: "Lütfen geçerli bir e-posta adresi girin.", err_agb: "Lütfen şartları kabul edin."
+  }
+};
+
+let currentLang = 'de';
+
+function t(key) { return translations[currentLang][key] || key; }
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const attr = el.getAttribute('data-i18n-attr');
+    if (attr) { el.setAttribute(attr, t(key)); }
+    else { el.textContent = t(key); }
+  });
+  document.documentElement.lang = currentLang;
+}
+
+function switchLang(lang) {
+  currentLang = lang;
+  applyTranslations();
+  // Update active state
+  document.querySelectorAll('.lang-option').forEach(el => {
+    el.classList.toggle('font-bold', el.getAttribute('data-lang') === lang);
+    el.classList.toggle('text-primary', el.getAttribute('data-lang') === lang);
+  });
+  document.getElementById('lang-label').textContent = lang.toUpperCase();
+}
+</script>
+
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-surface shadow-sm border-b border-outline-variant">
+<nav class="flex justify-between items-center h-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+  <div class="font-headline-md text-headline-md font-bold text-primary">Kfz-Abmeldung Online</div>
+  <div class="hidden md:flex items-center gap-gutter">
+    <a class="text-secondary hover:text-primary transition-colors font-body-md" href="#prozess" data-i18n="nav_ablauf">Ablauf</a>
+    <a class="text-secondary hover:text-primary transition-colors font-body-md" href="#preise" data-i18n="nav_preise">Preise</a>
+    <a class="text-secondary hover:text-primary transition-colors font-body-md" href="#faq" data-i18n="nav_faq">FAQ</a>
+    <a class="text-secondary hover:text-primary transition-colors font-body-md" href="#kontakt" data-i18n="nav_kontakt">Kontakt</a>
+    <!-- Language Switcher -->
+    <div class="lang-wrapper relative">
+      <button class="lang-btn flex items-center gap-1 border border-outline-variant rounded px-3 py-2 text-sm font-semibold text-on-surface hover:border-primary hover:text-primary transition-colors focus:outline-none" onclick="toggleLangMenu()" id="lang-toggle">
+        <span class="material-symbols-outlined text-base">language</span>
+        <span id="lang-label">DE</span>
+        <span class="material-symbols-outlined text-base">expand_more</span>
+      </button>
+      <div id="lang-menu" class="hidden absolute right-0 top-12 bg-white border border-outline-variant rounded shadow-lg min-w-[120px] z-50">
+        <button onclick="switchLang('de'); toggleLangMenu()" data-lang="de" class="lang-option w-full text-left px-4 py-2.5 text-sm hover:bg-surface-container-low transition-colors font-bold text-primary">🇩🇪 Deutsch</button>
+        <button onclick="switchLang('en'); toggleLangMenu()" data-lang="en" class="lang-option w-full text-left px-4 py-2.5 text-sm hover:bg-surface-container-low transition-colors">🇬🇧 English</button>
+        <button onclick="switchLang('tr'); toggleLangMenu()" data-lang="tr" class="lang-option w-full text-left px-4 py-2.5 text-sm hover:bg-surface-container-low transition-colors">🇹🇷 Türkçe</button>
+      </div>
+    </div>
+    <a class="bg-primary text-on-primary px-6 py-2.5 rounded hover:bg-primary-container transition-all scale-95 duration-150 font-label-bold" href="#abmelden" data-i18n="nav_cta">Jetzt Abmelden</a>
+  </div>
+  <div class="flex md:hidden items-center gap-3">
+    <!-- Mobile lang switcher -->
+    <div class="lang-wrapper relative">
+      <button onclick="toggleLangMenu()" class="flex items-center gap-1 border border-outline-variant rounded px-2 py-1.5 text-xs font-semibold text-on-surface">
+        <span class="material-symbols-outlined" style="font-size:16px">language</span>
+        <span id="lang-label-mobile">DE</span>
+      </button>
+      <div id="lang-menu" class="hidden absolute right-0 top-10 bg-white border border-outline-variant rounded shadow-lg min-w-[110px] z-50">
+        <button onclick="switchLang('de'); toggleLangMenu()" data-lang="de" class="lang-option w-full text-left px-3 py-2 text-xs hover:bg-surface-container-low font-bold text-primary">🇩🇪 Deutsch</button>
+        <button onclick="switchLang('en'); toggleLangMenu()" data-lang="en" class="lang-option w-full text-left px-3 py-2 text-xs hover:bg-surface-container-low">🇬🇧 English</button>
+        <button onclick="switchLang('tr'); toggleLangMenu()" data-lang="tr" class="lang-option w-full text-left px-3 py-2 text-xs hover:bg-surface-container-low">🇹🇷 Türkçe</button>
+      </div>
+    </div>
+    <button class="text-primary"><span class="material-symbols-outlined">menu</span></button>
+  </div>
+</nav>
+</header>
+
+<script>
+function toggleLangMenu() {
+  // Toggle all lang menus on page
+  document.querySelectorAll('#lang-menu').forEach(m => m.classList.toggle('hidden'));
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.lang-wrapper')) {
+    document.querySelectorAll('#lang-menu').forEach(m => m.classList.add('hidden'));
+  }
+});
+</script>
+
+<main class="mt-20">
+
+<!-- Hero Section -->
+<section class="relative bg-surface overflow-hidden py-section-gap">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-2 gap-gutter items-center">
+  <div class="space-y-6">
+    <span class="text-primary font-label-bold tracking-wider" data-i18n="hero_badge">OFFIZIELLER SERVICE</span>
+    <h1 class="font-headline-xl text-headline-xl text-on-surface" data-i18n="hero_h1">Fahrzeug online abmelden</h1>
+    <p class="font-body-lg text-body-lg text-secondary" data-i18n="hero_p">Schnell, einfach und deutschlandweit verfügbar. Erledigen Sie Ihre Kfz-Abmeldung in nur wenigen Minuten von zu Hause aus.</p>
+    <div class="flex flex-col sm:flex-row gap-4 pt-4">
+      <a class="bg-primary text-on-primary px-8 py-4 rounded font-label-bold text-center hover:opacity-90 transition-opacity" href="#abmelden" data-i18n="hero_cta">Jetzt Abmeldung starten</a>
+      <div class="flex items-center gap-2 text-secondary px-4 py-4 border border-outline-variant rounded bg-white">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+        <span class="text-sm font-medium" data-i18n="hero_secure">DSGVO Konform & SSL Sicher</span>
+      </div>
+    </div>
+    <div class="flex gap-gutter items-center pt-8 border-t border-outline-variant">
+      <div class="flex flex-col items-center">
+        <span class="font-bold text-headline-md" data-i18n="hero_stat1">24/7</span>
+        <span class="text-xs uppercase tracking-widest text-secondary" data-i18n="hero_stat1_label">Verfügbar</span>
+      </div>
+      <div class="h-10 w-px bg-outline-variant"></div>
+      <div class="flex flex-col items-center">
+        <span class="font-bold text-headline-md" data-i18n="hero_stat2">100%</span>
+        <span class="text-xs uppercase tracking-widest text-secondary" data-i18n="hero_stat2_label">Online</span>
+      </div>
+      <div class="h-10 w-px bg-outline-variant"></div>
+      <div class="flex flex-col items-center">
+        <span class="font-bold text-headline-md" data-i18n="hero_stat3">5 Min</span>
+        <span class="text-xs uppercase tracking-widest text-secondary" data-i18n="hero_stat3_label">Dauer</span>
+      </div>
+    </div>
+  </div>
+  <div class="relative hidden md:block">
+    <!-- Royalty-free image from Unsplash: modern office/digital admin -->
+    <img alt="Digital vehicle registration service" class="rounded-xl shadow-xl border border-outline-variant w-full object-cover" style="height:400px;"
+      src="hero1.png"
+      onerror="this.src='https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800&q=80'"/>
+    <div class="absolute -bottom-6 -left-6 bg-white p-6 rounded shadow-lg border border-outline-variant max-w-[200px]">
+      <p class="text-primary font-bold text-sm mb-1">Über 50.000</p>
+      <p class="text-xs text-secondary" data-i18n="hero_social_proof">Erfolgreiche Abmeldungen in Deutschland.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- Benefits Section -->
+<section class="bg-surface-container-low py-section-gap">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+  <div class="text-center mb-16">
+    <h2 class="font-headline-lg text-headline-lg mb-4" data-i18n="benefits_h2">Ihre Vorteile</h2>
+    <p class="text-secondary max-w-2xl mx-auto font-body-md" data-i18n="benefits_p">Sparen Sie sich den Weg zur Zulassungsstelle und die lange Wartezeit auf Termine.</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+    <div class="bg-white p-8 border border-outline-variant rounded hover:shadow-md transition-shadow">
+      <span class="material-symbols-outlined text-primary text-4xl mb-4">calendar_today</span>
+      <h3 class="font-headline-md text-headline-md mb-2" data-i18n="b1_h">Kein Termin nötig</h3>
+      <p class="text-secondary font-body-md" data-i18n="b1_p">Sie müssen keinen Urlaub nehmen oder Termine vereinbaren.</p>
+    </div>
+    <div class="bg-white p-8 border border-outline-variant rounded hover:shadow-md transition-shadow">
+      <span class="material-symbols-outlined text-primary text-4xl mb-4">public</span>
+      <h3 class="font-headline-md text-headline-md mb-2" data-i18n="b2_h">Deutschlandweit</h3>
+      <p class="text-secondary font-body-md" data-i18n="b2_p">Unser Service ist für alle Zulassungsbezirke in ganz Deutschland verfügbar.</p>
+    </div>
+    <div class="bg-white p-8 border border-outline-variant rounded hover:shadow-md transition-shadow">
+      <span class="material-symbols-outlined text-primary text-4xl mb-4">bolt</span>
+      <h3 class="font-headline-md text-headline-md mb-2" data-i18n="b3_h">Schneller Prozess</h3>
+      <p class="text-secondary font-body-md" data-i18n="b3_p">In weniger als 5 Minuten sind alle Daten erfasst.</p>
+    </div>
+    <div class="bg-white p-8 border border-outline-variant rounded hover:shadow-md transition-shadow">
+      <span class="material-symbols-outlined text-primary text-4xl mb-4">cloud_done</span>
+      <h3 class="font-headline-md text-headline-md mb-2" data-i18n="b4_h">100% Online</h3>
+      <p class="text-secondary font-body-md" data-i18n="b4_p">Vollständig digitaler Prozess. Erhalten Sie Ihre Bestätigung per E-Mail.</p>
+    </div>
+    <div class="bg-white p-8 border border-outline-variant rounded hover:shadow-md transition-shadow">
+      <span class="material-symbols-outlined text-primary text-4xl mb-4">security</span>
+      <h3 class="font-headline-md text-headline-md mb-2" data-i18n="b5_h">Sichere Daten</h3>
+      <p class="text-secondary font-body-md" data-i18n="b5_p">Ihre Daten werden nach modernsten Sicherheitsstandards übertragen.</p>
+    </div>
+    <div class="bg-white p-8 border border-outline-variant rounded hover:shadow-md transition-shadow">
+      <span class="material-symbols-outlined text-primary text-4xl mb-4">support_agent</span>
+      <h3 class="font-headline-md text-headline-md mb-2" data-i18n="b6_h">Expertensupport</h3>
+      <p class="text-secondary font-body-md" data-i18n="b6_p">Unser deutsches Support-Team steht Ihnen werktags zur Verfügung.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- Pricing Section -->
+<section class="py-section-gap" id="preise">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center">
+  <div class="bg-white border border-outline-variant p-12 rounded-xl shadow-sm inline-block max-w-lg w-full">
+    <h2 class="font-headline-lg text-headline-lg mb-2" data-i18n="price_h2">Transparente Preise</h2>
+    <p class="text-secondary mb-8" data-i18n="price_p">Alles inklusive – keine versteckten Gebühren.</p>
+    <div class="flex items-center justify-center gap-2 mb-8">
+      <span class="text-headline-xl font-bold text-primary">29,95 €</span>
+      <span class="text-secondary text-body-md font-medium" data-i18n="price_inc_mwst">inkl. MwSt.</span>
+    </div>
+    <ul class="text-left space-y-4 mb-10 border-t border-b border-outline-variant py-8">
+      <li class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        <span data-i18n="price_li1">Gebühren der Zulassungsstelle</span>
+      </li>
+      <li class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        <span data-i18n="price_li2">Express-Bearbeitungs-Service</span>
+      </li>
+      <li class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        <span data-i18n="price_li3">Bestätigung per E-Mail</span>
+      </li>
+    </ul>
+    <a class="block w-full bg-primary text-on-primary py-4 rounded font-label-bold hover:bg-primary-container transition-colors" href="#abmelden" data-i18n="price_cta">Jetzt abmelden</a>
+  </div>
+</div>
+</section>
+
+<!-- Multi-Step Form Section -->
+<section class="bg-surface py-section-gap" id="abmelden">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+  <div class="text-center mb-12">
+    <h2 class="font-headline-lg text-headline-lg" data-i18n="form_h2">Abmelde-Assistent</h2>
+    <p class="text-secondary" data-i18n="form_p">Schritt-für-Schritt zur erfolgreichen Abmeldung.</p>
+  </div>
+  <div class="bg-white border border-outline-variant rounded shadow-sm overflow-hidden">
+    <!-- Steps Header -->
+    <div id="steps-header" class="grid grid-cols-7 text-center border-b border-outline-variant text-[10px] md:text-xs uppercase tracking-tighter overflow-x-auto whitespace-nowrap">
+      <div class="py-4 px-2 step-active" id="tab-1" data-i18n="s1_tab">Kennzeichen</div>
+      <div class="py-4 px-2 step-inactive" id="tab-2" data-i18n="s2_tab">VIN</div>
+      <div class="py-4 px-2 step-inactive" id="tab-3" data-i18n="s3_tab">ZB Code</div>
+      <div class="py-4 px-2 step-inactive" id="tab-4" data-i18n="s4_tab">Schild 1</div>
+      <div class="py-4 px-2 step-inactive" id="tab-5" data-i18n="s5_tab">Schild 2</div>
+      <div class="py-4 px-2 step-inactive" id="tab-6" data-i18n="s6_tab">Kontakt</div>
+      <div class="py-4 px-2 step-inactive" id="tab-7" data-i18n="s7_tab">Fertig</div>
+    </div>
+
+    <!-- STEP 1: Kennzeichen -->
+    <div id="step-1" class="form-step active p-8 md:p-12 step-panel">
+      <div class="max-w-xl mx-auto space-y-8">
+        <div class="text-center">
+          <h3 class="font-headline-md text-headline-md mb-2" data-i18n="s1_h">Schritt 1: Kennzeichen eingeben</h3>
+          <p class="text-secondary text-sm" data-i18n="s1_p">Bitte geben Sie das Kennzeichen des abzumeldenden Fahrzeugs ein.</p>
+        </div>
+        <div class="space-y-4">
+          <label class="block font-label-bold" data-i18n="s1_label">Amtliches Kennzeichen</label>
+          <div class="flex items-center border-4 border-black bg-white rounded h-20 overflow-hidden">
+            <div class="w-12 bg-blue-700 h-full flex flex-col items-center justify-between py-1 text-white flex-shrink-0">
+              <span class="text-xs font-bold">D</span>
+              <div class="flex flex-col gap-0.5">
+                <div class="w-1.5 h-1.5 rounded-full bg-yellow-400"></div>
+                <div class="w-1.5 h-1.5 rounded-full bg-yellow-400"></div>
+              </div>
+            </div>
+            <input id="inp-kennzeichen" class="w-full border-none focus:ring-0 text-3xl font-bold uppercase tracking-widest px-6 h-full placeholder:text-outline-variant" data-i18n-attr="placeholder" data-i18n="s1_placeholder" placeholder="B - AB 123" type="text"/>
+          </div>
+          <p class="text-xs text-secondary italic" data-i18n="s1_hint">Beispiel: M - XY 1234 oder B - AB 12</p>
+          <p class="text-error text-xs hidden" id="err-1"></p>
+        </div>
+        <div class="pt-8 flex justify-between gap-4">
+          <button class="px-8 py-3 rounded border border-outline text-secondary font-label-bold opacity-50 cursor-not-allowed" disabled data-i18n="btn_back">Zurück</button>
+          <button onclick="goToStep(2)" class="px-8 py-3 rounded bg-primary text-on-primary font-label-bold hover:bg-primary-container transition-colors" data-i18n="btn_next">Weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: VIN -->
+    <div id="step-2" class="form-step p-8 md:p-12 step-panel">
+      <div class="max-w-xl mx-auto space-y-8">
+        <div class="text-center">
+          <h3 class="font-headline-md text-headline-md mb-2" data-i18n="s2_h">Schritt 2: VIN</h3>
+          <p class="text-secondary text-sm" data-i18n="s2_p">Die 17-stellige VIN/Fahrgestellnummer befindet sich im Fahrzeugschein (Feld E).</p>
+        </div>
+        <div class="space-y-4">
+          <label class="block font-label-bold" data-i18n="s2_label">VIN / Fahrgestellnummer</label>
+          <input id="inp-vin" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-14 px-4 text-xl font-mono tracking-widest uppercase" data-i18n-attr="placeholder" data-i18n="s2_placeholder" placeholder="WBA3A5C55FK123456" type="text" maxlength="17"/>
+          <p class="text-xs text-secondary italic" data-i18n="s2_hint">17 Zeichen, z.B. WBA3A5C55FK123456</p>
+          <p class="text-error text-xs hidden" id="err-2"></p>
+        </div>
+        <div class="pt-8 flex justify-between gap-4">
+          <button onclick="goToStep(1)" class="px-8 py-3 rounded border border-outline text-secondary font-label-bold hover:bg-surface-container-low" data-i18n="btn_back">Zurück</button>
+          <button onclick="goToStep(3)" class="px-8 py-3 rounded bg-primary text-on-primary font-label-bold hover:bg-primary-container transition-colors" data-i18n="btn_next">Weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: ZB Code -->
+    <div id="step-3" class="form-step p-8 md:p-12 step-panel">
+      <div class="max-w-xl mx-auto space-y-8">
+        <div class="text-center">
+          <h3 class="font-headline-md text-headline-md mb-2" data-i18n="s3_h">Schritt 3: ZB Code</h3>
+          <p class="text-secondary text-sm" data-i18n="s3_p">Kratzen Sie das Sicherheitsfeld auf der Rückseite des Fahrzeugscheins frei.</p>
+        </div>
+        <div class="space-y-4">
+          <label class="block font-label-bold" data-i18n="s3_label">Sicherheitscode ZB Teil I</label>
+          <input id="inp-zb" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-14 px-4 text-xl font-mono tracking-widest uppercase" data-i18n-attr="placeholder" data-i18n="s3_placeholder" placeholder="z.B. ABC123" type="text"/>
+          <p class="text-xs text-secondary italic" data-i18n="s3_hint">Code befindet sich auf der Rückseite des Fahrzeugscheins.</p>
+          <p class="text-error text-xs hidden" id="err-3"></p>
+        </div>
+        <div class="pt-8 flex justify-between gap-4">
+          <button onclick="goToStep(2)" class="px-8 py-3 rounded border border-outline text-secondary font-label-bold hover:bg-surface-container-low" data-i18n="btn_back">Zurück</button>
+          <button onclick="goToStep(4)" class="px-8 py-3 rounded bg-primary text-on-primary font-label-bold hover:bg-primary-container transition-colors" data-i18n="btn_next">Weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Schild 1 -->
+    <div id="step-4" class="form-step p-8 md:p-12 step-panel">
+      <div class="max-w-xl mx-auto space-y-8">
+        <div class="text-center">
+          <h3 class="font-headline-md text-headline-md mb-2" data-i18n="s4_h">Schritt 4: Schild 1</h3>
+          <p class="text-secondary text-sm" data-i18n="s4_p">Kratzen Sie das Sicherheitssiegel auf dem vorderen Kennzeichen frei.</p>
+        </div>
+        <div class="space-y-4">
+          <label class="block font-label-bold" data-i18n="s4_label">Sicherheitscode vorderes Kennzeichen</label>
+          <input id="inp-schild1" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-14 px-4 text-xl font-mono tracking-widest uppercase" data-i18n-attr="placeholder" data-i18n="s4_placeholder" placeholder="z.B. XY9876" type="text"/>
+          <p class="text-xs text-secondary italic" data-i18n="s4_hint">Befindet sich hinter dem Sicherheitssiegel auf dem Kennzeichen.</p>
+          <p class="text-error text-xs hidden" id="err-4"></p>
+        </div>
+        <div class="pt-8 flex justify-between gap-4">
+          <button onclick="goToStep(3)" class="px-8 py-3 rounded border border-outline text-secondary font-label-bold hover:bg-surface-container-low" data-i18n="btn_back">Zurück</button>
+          <button onclick="goToStep(5)" class="px-8 py-3 rounded bg-primary text-on-primary font-label-bold hover:bg-primary-container transition-colors" data-i18n="btn_next">Weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: Schild 2 -->
+    <div id="step-5" class="form-step p-8 md:p-12 step-panel">
+      <div class="max-w-xl mx-auto space-y-8">
+        <div class="text-center">
+          <h3 class="font-headline-md text-headline-md mb-2" data-i18n="s5_h">Schritt 5: Schild 2</h3>
+          <p class="text-secondary text-sm" data-i18n="s5_p">Kratzen Sie das Sicherheitssiegel auf dem hinteren Kennzeichen frei.</p>
+        </div>
+        <div class="space-y-4">
+          <label class="block font-label-bold" data-i18n="s5_label">Sicherheitscode hinteres Kennzeichen</label>
+          <input id="inp-schild2" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-14 px-4 text-xl font-mono tracking-widest uppercase" data-i18n-attr="placeholder" data-i18n="s5_placeholder" placeholder="z.B. MN5432" type="text"/>
+          <p class="text-xs text-secondary italic" data-i18n="s5_hint">Befindet sich hinter dem Sicherheitssiegel auf dem Kennzeichen.</p>
+          <p class="text-error text-xs hidden" id="err-5"></p>
+        </div>
+        <div class="pt-8 flex justify-between gap-4">
+          <button onclick="goToStep(4)" class="px-8 py-3 rounded border border-outline text-secondary font-label-bold hover:bg-surface-container-low" data-i18n="btn_back">Zurück</button>
+          <button onclick="goToStep(6)" class="px-8 py-3 rounded bg-primary text-on-primary font-label-bold hover:bg-primary-container transition-colors" data-i18n="btn_next">Weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: Kontakt -->
+    <div id="step-6" class="form-step p-8 md:p-12 step-panel">
+      <div class="max-w-xl mx-auto space-y-8">
+        <div class="text-center">
+          <h3 class="font-headline-md text-headline-md mb-2" data-i18n="s6_h">Schritt 6: Kontaktdaten</h3>
+          <p class="text-secondary text-sm" data-i18n="s6_p">Für die Zusendung der Bestätigung benötigen wir Ihre Kontaktdaten.</p>
+        </div>
+        <div class="space-y-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block font-label-bold mb-1.5" data-i18n="s6_vorname">Vorname</label>
+              <input id="inp-vorname" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-12 px-4" type="text"/>
+            </div>
+            <div>
+              <label class="block font-label-bold mb-1.5" data-i18n="s6_nachname">Nachname</label>
+              <input id="inp-nachname" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-12 px-4" type="text"/>
+            </div>
+          </div>
+          <div>
+            <label class="block font-label-bold mb-1.5" data-i18n="s6_email">E-Mail Adresse</label>
+            <input id="inp-email" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-12 px-4" data-i18n-attr="placeholder" data-i18n="s6_email_placeholder" placeholder="ihre@email.de" type="email"/>
+          </div>
+          <div>
+            <label class="block font-label-bold mb-1.5" data-i18n="s6_tel">Telefonnummer (optional)</label>
+            <input id="inp-tel" class="w-full border border-outline-variant rounded focus:border-primary focus:ring-primary h-12 px-4" data-i18n-attr="placeholder" data-i18n="s6_tel_placeholder" placeholder="+49 123 4567890" type="tel"/>
+          </div>
+          <div class="flex items-start gap-3 pt-2">
+            <input id="inp-agb" type="checkbox" class="mt-1 rounded border-outline-variant text-primary focus:ring-primary"/>
+            <label for="inp-agb" class="text-sm text-secondary cursor-pointer" data-i18n="s6_agb">Ich akzeptiere die AGB und Datenschutzerklärung.</label>
+          </div>
+          <p class="text-error text-xs hidden" id="err-6"></p>
+        </div>
+        <div class="pt-4 flex justify-between gap-4">
+          <button onclick="goToStep(5)" class="px-8 py-3 rounded border border-outline text-secondary font-label-bold hover:bg-surface-container-low" data-i18n="btn_back">Zurück</button>
+          <button onclick="submitForm()" class="px-6 py-3 rounded bg-primary text-on-primary font-label-bold hover:bg-primary-container transition-colors text-sm" data-i18n="btn_submit">Kostenpflichtig abmelden (29,95 €)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7: Success -->
+    <div id="step-7" class="form-step p-8 md:p-12 step-panel">
+      <div class="max-w-xl mx-auto text-center space-y-6">
+        <!-- Animated checkmark -->
+        <div class="flex justify-center mb-4">
+          <div class="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center">
+            <svg class="w-14 h-14" viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="24" fill="none" stroke="#2e7d32" stroke-width="3" opacity="0.3"/>
+              <path d="M14 26 L22 34 L38 18" fill="none" stroke="#2e7d32" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"
+                stroke-dasharray="100" stroke-dashoffset="100" style="animation: checkmark 0.7s 0.2s ease forwards;"/>
+            </svg>
+          </div>
+        </div>
+        <h3 class="font-headline-md text-headline-md text-green-800" data-i18n="s7_h">Abmeldung erfolgreich eingereicht!</h3>
+        <p class="text-secondary" data-i18n="s7_p">Vielen Dank! Ihre Anfrage wurde erfolgreich übermittelt.</p>
+        <div class="bg-surface-container-low rounded p-4 text-left space-y-2 text-sm">
+          <p class="font-bold text-on-surface"><span data-i18n="s7_ref">Referenznummer:</span> <span id="ref-number" class="text-primary font-mono"></span></p>
+          <p class="text-secondary" data-i18n="s7_info">Unsere Experten bearbeiten Ihren Auftrag werktags innerhalb weniger Stunden.</p>
+        </div>
+        <button onclick="resetForm()" class="mt-4 px-8 py-3 rounded border border-outline text-secondary font-label-bold hover:bg-surface-container-low" data-i18n="btn_new">Neue Abmeldung</button>
+      </div>
+    </div>
+
+  </div><!-- end form card -->
+</div>
+</section>
+
+<!-- Requirements Section -->
+<section class="py-section-gap">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-2 gap-gutter items-center">
+  <div class="order-2 md:order-1">
+    <!-- Royalty-free: documents on desk from Unsplash -->
+    <img alt="Vehicle registration documents and security codes" class="rounded-xl border border-outline-variant shadow-sm w-full object-cover" style="height:360px;"
+      src="img2.png"
+      onerror="this.src='https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&q=80'"/>
+  </div>
+  <div class="order-1 md:order-2 space-y-6">
+    <h2 class="font-headline-lg text-headline-lg" data-i18n="req_h2">Was Sie benötigen</h2>
+    <p class="text-secondary font-body-lg" data-i18n="req_p">Für die Online-Abmeldung müssen seit 2015 zugelassene Kennzeichen und Dokumente Sicherheitscodes besitzen.</p>
+    <ul class="space-y-6">
+      <li class="flex gap-4">
+        <div class="w-12 h-12 bg-primary-container/10 flex-shrink-0 flex items-center justify-center rounded">
+          <span class="material-symbols-outlined text-primary">pin</span>
+        </div>
+        <div>
+          <h4 class="font-bold text-on-surface" data-i18n="req1_h">Kennzeichen-Codes</h4>
+          <p class="text-sm text-secondary" data-i18n="req1_p">Die Sicherheitscodes auf den Siegelplaketten (zum Freilegen).</p>
+        </div>
+      </li>
+      <li class="flex gap-4">
+        <div class="w-12 h-12 bg-primary-container/10 flex-shrink-0 flex items-center justify-center rounded">
+          <span class="material-symbols-outlined text-primary">description</span>
+        </div>
+        <div>
+          <h4 class="font-bold text-on-surface" data-i18n="req2_h">Zulassungsbescheinigung Teil I</h4>
+          <p class="text-sm text-secondary" data-i18n="req2_p">Der Sicherheitscode auf der Rückseite des Fahrzeugscheins.</p>
+        </div>
+      </li>
+      <li class="flex gap-4">
+        <div class="w-12 h-12 bg-primary-container/10 flex-shrink-0 flex items-center justify-center rounded">
+          <span class="material-symbols-outlined text-primary">fingerprint</span>
+        </div>
+        <div>
+          <h4 class="font-bold text-on-surface" data-i18n="req3_h">Fahrzeugidentifizierungsnummer</h4>
+          <p class="text-sm text-secondary" data-i18n="req3_p">Die 17-stellige VIN/Fahrgestellnummer Ihres Fahrzeugs.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- FAQ Section -->
+<section class="bg-surface-container-low py-section-gap" id="faq">
+<div class="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop">
+  <div class="text-center mb-12">
+    <h2 class="font-headline-lg text-headline-lg" data-i18n="faq_h2">Häufig gestellte Fragen</h2>
+    <p class="text-secondary" data-i18n="faq_p">Alles, was Sie über die Online-Abmeldung wissen müssen.</p>
+  </div>
+  <div class="space-y-4">
+    <details class="group bg-white border border-outline-variant rounded p-6" open>
+      <summary class="flex justify-between items-center cursor-pointer list-none font-bold text-on-surface">
+        <span data-i18n="faq1_q">Wie funktioniert die Online-Abmeldung?</span>
+        <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+      </summary>
+      <div class="mt-4 text-secondary font-body-md border-t border-outline-variant pt-4" data-i18n="faq1_a">Sie geben Ihre Fahrzeugdaten und die Sicherheitscodes in unser Formular ein. Nach der Zahlung leiten wir den Vorgang an das Kraftfahrt-Bundesamt weiter.</div>
+    </details>
+    <details class="group bg-white border border-outline-variant rounded p-6">
+      <summary class="flex justify-between items-center cursor-pointer list-none font-bold text-on-surface">
+        <span data-i18n="faq2_q">Wie lange dauert die Bearbeitung?</span>
+        <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+      </summary>
+      <div class="mt-4 text-secondary font-body-md border-t border-outline-variant pt-4" data-i18n="faq2_a">Unser Express-Service sorgt für eine Bearbeitung innerhalb von wenigen Stunden an Werktagen.</div>
+    </details>
+    <details class="group bg-white border border-outline-variant rounded p-6">
+      <summary class="flex justify-between items-center cursor-pointer list-none font-bold text-on-surface">
+        <span data-i18n="faq3_q">Muss ich zur Zulassungsstelle fahren?</span>
+        <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+      </summary>
+      <div class="mt-4 text-secondary font-body-md border-t border-outline-variant pt-4" data-i18n="faq3_a">Nein, der gesamte Prozess findet online statt. Sie sparen sich den Termin, die Anfahrt und das Warten vor Ort.</div>
+    </details>
+    <details class="group bg-white border border-outline-variant rounded p-6">
+      <summary class="flex justify-between items-center cursor-pointer list-none font-bold text-on-surface">
+        <span data-i18n="faq4_q">Welche Fahrzeuge können abgemeldet werden?</span>
+        <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+      </summary>
+      <div class="mt-4 text-secondary font-body-md border-t border-outline-variant pt-4" data-i18n="faq4_a">Alle Fahrzeuge (PKW, Motorrad, Anhänger, LKW), die seit dem 01.01.2015 zugelassen wurden.</div>
+    </details>
+  </div>
+</div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-section-gap" id="kontakt">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-section-gap">
+    <div>
+      <h2 class="font-headline-lg text-headline-lg mb-6" data-i18n="contact_h2">Wir sind für Sie da</h2>
+      <p class="text-secondary font-body-lg mb-10" data-i18n="contact_p">Haben Sie ein spezielles Anliegen oder benötigen Sie Hilfe bei der Eingabe? Kontaktieren Sie unser Support-Team.</p>
+      <div class="space-y-8">
+        <div class="flex items-center gap-6">
+          <div class="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-2xl">mail</span>
+          </div>
+          <div>
+            <p class="text-sm text-secondary font-bold uppercase tracking-wider" data-i18n="contact_email_label">E-Mail Support</p>
+            <p class="text-xl font-bold">info@kfz-abmeldung-online.de</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-6">
+          <div class="w-14 h-14 rounded-full bg-[#25D366] flex items-center justify-center text-white">
+            <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">chat</span>
+          </div>
+          <div>
+            <p class="text-sm text-secondary font-bold uppercase tracking-wider" data-i18n="contact_wa_label">WhatsApp Chat</p>
+            <p class="text-xl font-bold">+49 123 4567890</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-white p-8 border border-outline-variant rounded-xl shadow-sm">
+      <div class="space-y-6">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="font-label-bold" data-i18n="cf_vorname">Vorname</label>
+            <input id="cf-vorname" class="w-full border-outline-variant rounded focus:border-primary focus:ring-primary h-12" type="text"/>
+          </div>
+          <div class="space-y-2">
+            <label class="font-label-bold" data-i18n="cf_nachname">Nachname</label>
+            <input id="cf-nachname" class="w-full border-outline-variant rounded focus:border-primary focus:ring-primary h-12" type="text"/>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="font-label-bold" data-i18n="cf_email">E-Mail Adresse</label>
+          <input id="cf-email" class="w-full border-outline-variant rounded focus:border-primary focus:ring-primary h-12" type="email"/>
+        </div>
+        <div class="space-y-2">
+          <label class="font-label-bold" data-i18n="cf_msg">Nachricht</label>
+          <textarea id="cf-msg" class="w-full border-outline-variant rounded focus:border-primary focus:ring-primary" rows="4"></textarea>
+        </div>
+        <div id="cf-success" class="hidden bg-green-50 border border-green-200 text-green-800 rounded p-3 text-sm text-center font-medium">✓ Nachricht gesendet!</div>
+        <button onclick="sendContactForm()" class="w-full bg-primary text-on-primary py-4 rounded font-label-bold hover:bg-primary-container transition-colors" data-i18n="cf_send">Nachricht senden</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+</main>
+
+<!-- Footer -->
+<footer class="bg-surface-container-low border-t border-outline-variant py-section-gap">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-3 gap-gutter">
+  <div class="space-y-6">
+    <div class="font-headline-md text-headline-md font-bold text-primary">Kfz-Abmeldung Online</div>
+    <p class="font-body-md text-body-md text-on-surface-variant max-w-xs" data-i18n="footer_desc">Ihr zuverlässiger Partner für die digitale Fahrzeugabmeldung in ganz Deutschland.</p>
+    <p class="font-body-md text-body-md text-on-surface-variant italic" data-i18n="footer_copy">© 2024 Kfz-Abmeldung Online Service. Ein privater Dienstleister.</p>
+  </div>
+  <div class="space-y-6 md:pl-20">
+    <h4 class="font-label-bold text-primary uppercase tracking-widest" data-i18n="footer_nav">Navigation</h4>
+    <ul class="space-y-4">
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#prozess" data-i18n="nav_ablauf">Ablauf</a></li>
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#preise" data-i18n="nav_preise">Preise</a></li>
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#faq" data-i18n="nav_faq">FAQ</a></li>
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#kontakt" data-i18n="nav_kontakt">Kontakt</a></li>
+    </ul>
+  </div>
+  <div class="space-y-6 md:pl-20">
+    <h4 class="font-label-bold text-primary uppercase tracking-widest" data-i18n="footer_legal">Rechtliches</h4>
+    <ul class="space-y-4">
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="impressum">Impressum</a></li>
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="datenschutz">Datenschutz (DSGVO)</a></li>
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="agb">AGB</a></li>
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="widerruf">Widerrufsbelehrung</a></li>
+      <li><a class="text-on-surface-variant hover:text-primary transition-colors" href="#" data-i18n="zahlung">Zahlungsarten</a></li>
+    </ul>
+  </div>
+</div>
+</footer>
+
+<!-- FAB (Mobile Only) -->
+<a class="fixed bottom-6 right-6 md:hidden w-16 h-16 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center z-40" href="#abmelden">
+  <span class="material-symbols-outlined text-3xl">add</span>
+</a>
+
+<!-- Multi-step Form Logic -->
+<script>
+let currentStep = 1;
+const totalSteps = 7;
+
+function validateStep(step) {
+  const errEl = document.getElementById('err-' + step);
+  if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+
+  if (step === 1) {
+    const val = document.getElementById('inp-kennzeichen').value.trim();
+    if (!val) { showErr(1, t('err_required')); return false; }
+  }
+  if (step === 2) {
+    const val = document.getElementById('inp-vin').value.trim().replace(/\s/g,'');
+    if (!val) { showErr(2, t('err_required')); return false; }
+    if (val.length !== 17) { showErr(2, t('err_vin')); return false; }
+  }
+  if (step === 3) {
+    const val = document.getElementById('inp-zb').value.trim();
+    if (!val) { showErr(3, t('err_required')); return false; }
+  }
+  if (step === 4) {
+    const val = document.getElementById('inp-schild1').value.trim();
+    if (!val) { showErr(4, t('err_required')); return false; }
+  }
+  if (step === 5) {
+    const val = document.getElementById('inp-schild2').value.trim();
+    if (!val) { showErr(5, t('err_required')); return false; }
+  }
+  if (step === 6) {
+    const vorname = document.getElementById('inp-vorname').value.trim();
+    const email = document.getElementById('inp-email').value.trim();
+    const agb = document.getElementById('inp-agb').checked;
+    if (!vorname || !email) { showErr(6, t('err_required')); return false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr(6, t('err_email')); return false; }
+    if (!agb) { showErr(6, t('err_agb')); return false; }
+  }
+  return true;
+}
+
+function showErr(step, msg) {
+  const errEl = document.getElementById('err-' + step);
+  if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+}
+
+function goToStep(targetStep) {
+  if (targetStep > currentStep && !validateStep(currentStep)) return;
+  // Hide current, show target
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  document.getElementById('step-' + targetStep).classList.add('active');
+  // Update tabs
+  updateTabs(targetStep);
+  currentStep = targetStep;
+  // Scroll to form
+  document.getElementById('abmelden').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function updateTabs(activeStep) {
+  for (let i = 1; i <= totalSteps; i++) {
+    const tab = document.getElementById('tab-' + i);
+    if (!tab) continue;
+    tab.className = 'py-4 px-2 ' + (i < activeStep ? 'step-completed' : i === activeStep ? 'step-active' : 'step-inactive');
+    // Add checkmark for completed
+    if (i < activeStep) {
+      const baseText = translations[currentLang]['s'+i+'_tab'] || tab.getAttribute('data-i18n') ? t('s'+i+'_tab') : tab.textContent.replace('✓ ','');
+      tab.textContent = '✓ ' + baseText;
+    }
+  }
+}
+
+function submitForm() {
+  if (!validateStep(6)) return;
+  // Generate random reference number
+  const ref = 'KFZ-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substr(2,4).toUpperCase();
+  document.getElementById('ref-number').textContent = ref;
+  goToStep(7);
+}
+
+function resetForm() {
+  // Clear all inputs
+  ['inp-kennzeichen','inp-vin','inp-zb','inp-schild1','inp-schild2','inp-vorname','inp-nachname','inp-email','inp-tel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('inp-agb').checked = false;
+  // Reset to step 1
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  document.getElementById('step-1').classList.add('active');
+  currentStep = 1;
+  updateTabs(1);
+  document.getElementById('abmelden').scrollIntoView({behavior:'smooth'});
+}
+
+function sendContactForm() {
+  const email = document.getElementById('cf-email').value.trim();
+  const msg = document.getElementById('cf-msg').value.trim();
+  if (!email || !msg) return;
+  const successEl = document.getElementById('cf-success');
+  successEl.classList.remove('hidden');
+  setTimeout(() => successEl.classList.add('hidden'), 4000);
+  document.getElementById('cf-vorname').value = '';
+  document.getElementById('cf-nachname').value = '';
+  document.getElementById('cf-email').value = '';
+  document.getElementById('cf-msg').value = '';
+}
+
+// Initialize translations on load
+document.addEventListener('DOMContentLoaded', function() {
+  applyTranslations();
+});
+</script>
+
+</body>
+</html>
